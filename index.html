@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mathe-Bingo – Offline-Vorlage</title>
+  <style>
+    :root{
+      --bg1:#0f1f4a;
+      --bg2:#6527a8;
+      --bg3:#ff7a18;
+      --gold:#ffd84d;
+      --cyan:#38e8ff;
+      --pink:#ff4fa3;
+      --green:#31d27c;
+      --red:#ef3b4d;
+      --ink:#12142a;
+      --paper:#fffdf4;
+      --panel:rgba(255,255,255,.94);
+      --shadow:0 22px 70px rgba(0,0,0,.32);
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      min-height:100%;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:white;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(56,232,255,.28), transparent 25%),
+        radial-gradient(circle at 90% 10%, rgba(255,216,77,.35), transparent 26%),
+        radial-gradient(circle at 50% 112%, rgba(255,79,163,.34), transparent 36%),
+        linear-gradient(135deg,var(--bg1),var(--bg2) 60%,#7e2d76);
+      overflow-x:hidden;
+    }
+    button,input,select,textarea{font-family:inherit}
+    .app{
+      min-height:100vh;
+      padding:16px;
+      display:grid;
+      grid-template-rows:auto 1fr;
+      gap:14px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 16px;
+      border-radius:28px;
+      background:rgba(255,255,255,.12);
+      border:2px solid rgba(255,255,255,.2);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(10px);
+    }
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{
+      width:62px;height:62px;border-radius:20px;
+      display:grid;place-items:center;
+      font-size:2.2rem;font-weight:1000;
+      color:#281900;
+      background:linear-gradient(135deg,var(--gold),#ff9f1c);
+      box-shadow:0 12px 28px rgba(0,0,0,.28), inset 0 -12px 20px rgba(0,0,0,.12);
+    }
+    h1{margin:0;font-size:clamp(1.35rem,3vw,2.7rem);line-height:1}
+    .subtitle{font-weight:800;opacity:.86}
+    .topBtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+    .btn{
+      border:none;
+      border-radius:999px;
+      padding:10px 14px;
+      font-weight:1000;
+      color:white;
+      cursor:pointer;
+      background:linear-gradient(135deg,#1d65ff,#0d2b8f);
+      box-shadow:0 10px 24px rgba(0,0,0,.24);
+      transition:.16s transform,.16s filter;
+    }
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+    .btn:active{transform:translateY(1px) scale(.98)}
+    .btn.gold{color:#2b1b00;background:linear-gradient(135deg,var(--gold),#ff9f1c)}
+    .btn.light{color:#102052;background:white}
+    .btn.green{background:linear-gradient(135deg,#35db7c,#087a37)}
+    .btn.red{background:linear-gradient(135deg,#ff5867,#b60020)}
+    .layout{
+      display:grid;
+      grid-template-columns:370px 1fr;
+      gap:14px;
+      min-height:0;
+    }
+    .panel,.stage{
+      border-radius:32px;
+      background:rgba(255,255,255,.12);
+      border:2px solid rgba(255,255,255,.18);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(9px);
+    }
+    .panel{
+      padding:16px;
+      overflow:auto;
+      max-height:calc(100vh - 122px);
+    }
+    .panel h2{margin:0 0 10px;font-size:1.25rem}
+    .controls{
+      display:grid;
+      gap:10px;
+    }
+    label{font-weight:1000;font-size:.95rem}
+    select,input,textarea{
+      width:100%;
+      margin-top:5px;
+      padding:10px 12px;
+      border:none;
+      border-radius:15px;
+      background:white;
+      color:var(--ink);
+      font-weight:850;
+      outline:2px solid transparent;
+    }
+    textarea{min-height:88px;resize:vertical;line-height:1.3}
+    select:focus,input:focus,textarea:focus{outline-color:var(--gold)}
+    .smallHelp{
+      font-size:.9rem;
+      line-height:1.35;
+      opacity:.88;
+      margin:4px 0 0;
+    }
+    .statGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin:12px 0;
+    }
+    .stat{
+      border-radius:18px;
+      padding:10px;
+      background:rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.16);
+      font-weight:1000;
+      text-align:center;
+    }
+    .stat small{display:block;opacity:.8;font-weight:850}
+    .stage{
+      position:relative;
+      padding:18px;
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+      gap:14px;
+      overflow:hidden;
+      min-height:0;
+    }
+    .stage::before{
+      content:"";
+      position:absolute;inset:-20%;
+      background:
+        repeating-radial-gradient(circle at 10% 50%, rgba(255,255,255,.25) 0 3px, transparent 3px 32px),
+        repeating-radial-gradient(circle at 90% 50%, rgba(255,255,255,.18) 0 3px, transparent 3px 32px);
+      opacity:.35;
+      pointer-events:none;
+    }
+    .stage>*{position:relative;z-index:2}
+    .teacherTop{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:10px 14px;
+      border-radius:999px;
+      color:#2b1b00;
+      background:linear-gradient(135deg,var(--gold),#ff9f1c);
+      font-weight:1000;
+      box-shadow:0 10px 24px rgba(0,0,0,.22);
+    }
+    .callCard{
+      align-self:center;
+      justify-self:center;
+      width:min(940px,100%);
+      border-radius:38px;
+      padding:clamp(20px,4vw,42px);
+      background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,248,218,.96));
+      color:var(--ink);
+      border:6px solid rgba(255,255,255,.75);
+      box-shadow:var(--shadow);
+      text-align:center;
+    }
+    .callCard .label{
+      color:#875900;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-weight:1000;
+      margin-bottom:8px;
+    }
+    .task{
+      font-size:clamp(2rem,6vw,5.8rem);
+      line-height:1.04;
+      font-weight:1000;
+      margin:8px 0 16px;
+    }
+    .answer{
+      min-height:56px;
+      font-size:clamp(1.2rem,2.8vw,2.2rem);
+      font-weight:1000;
+      color:#0a6a36;
+      padding:12px 18px;
+      border-radius:22px;
+      background:#e7fff0;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border:3px solid #b6f4cd;
+    }
+    .answer.hiddenText{
+      color:transparent;
+      text-shadow:0 0 14px rgba(18,20,42,.25);
+      background:#eef1ff;
+      border-color:#dfe4ff;
+      user-select:none;
+    }
+    .calledList{
+      border-radius:24px;
+      background:rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.16);
+      padding:12px;
+      max-height:130px;
+      overflow:auto;
+    }
+    .calledList strong{display:block;margin-bottom:6px}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{
+      padding:5px 9px;
+      border-radius:999px;
+      background:rgba(255,255,255,.92);
+      color:var(--ink);
+      font-weight:900;
+      font-size:.88rem;
+    }
+    .overlay{
+      position:fixed;
+      inset:0;
+      z-index:50;
+      display:grid;
+      place-items:center;
+      padding:18px;
+      background:rgba(5,8,28,.72);
+      backdrop-filter:blur(8px);
+    }
+    .overlay.hidden{display:none}
+    .modal{
+      width:min(1000px,96vw);
+      max-height:92vh;
+      overflow:auto;
+      border-radius:34px;
+      background:var(--panel);
+      color:var(--ink);
+      box-shadow:var(--shadow);
+      border:5px solid rgba(255,255,255,.75);
+      padding:22px;
+    }
+    .modal h2{margin:0 0 10px;font-size:clamp(1.5rem,3vw,2.4rem)}
+    .modal p{font-weight:750;line-height:1.38}
+    .modalBtns{
+      display:flex;
+      gap:8px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    .previewCards{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+      gap:12px;
+      margin-top:12px;
+    }
+    .miniCard{
+      background:white;
+      border:2px solid #d8ddec;
+      border-radius:18px;
+      padding:10px;
+    }
+    .miniCard h3{
+      margin:0 0 6px;
+      color:#26305d;
+      font-size:.9rem;
+      text-align:center;
+    }
+    .miniGrid{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      border:2px solid #172052;
+    }
+    .miniGrid div{
+      aspect-ratio:1;
+      display:grid;place-items:center;
+      border:1px solid #172052;
+      font-size:.58rem;
+      font-weight:850;
+      text-align:center;
+      padding:2px;
+      overflow:hidden;
+    }
+    .toast{
+      position:fixed;
+      z-index:100;
+      left:50%;bottom:24px;
+      transform:translateX(-50%);
+      padding:12px 18px;
+      max-width:min(760px,92vw);
+      border-radius:999px;
+      background:rgba(0,0,0,.82);
+      color:white;
+      font-weight:1000;
+      text-align:center;
+      box-shadow:var(--shadow);
+      opacity:0;
+      pointer-events:none;
+      transition:.22s opacity,.22s transform;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-7px)}
+    .printArea{display:none}
+
+    @media(max-width:980px){
+      body{overflow:auto}
+      .layout{grid-template-columns:1fr}
+      .panel{max-height:none}
+      .stage{min-height:620px}
+    }
+    @media(max-width:620px){
+      .app{padding:8px}
+      header{align-items:flex-start}
+      .logo{width:48px;height:48px;font-size:1.6rem}
+      .subtitle{display:none}
+      .btn{padding:9px 11px;font-size:.86rem}
+      .statGrid{grid-template-columns:1fr}
+      .task{font-size:2rem}
+    }
+
+    @media print{
+      body{
+        background:white !important;
+        color:black;
+        overflow:visible;
+      }
+      .app,.overlay,.toast{display:none !important}
+      .printArea{
+        display:block !important;
+        color:black;
+      }
+      @page{
+        size:A4;
+        margin:10mm;
+      }
+      .printPage{
+        page-break-after:always;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:8mm;
+        align-content:start;
+      }
+      .bingoCard{
+        break-inside:avoid;
+        border:2.5px solid #111;
+        border-radius:6px;
+        padding:5mm;
+        min-height:128mm;
+        display:grid;
+        grid-template-rows:auto auto 1fr auto;
+        gap:3mm;
+        background:white;
+      }
+      .bingoTitle{
+        text-align:center;
+        font-size:20pt;
+        font-weight:900;
+        letter-spacing:.08em;
+      }
+      .bingoMeta{
+        display:flex;
+        justify-content:space-between;
+        gap:4mm;
+        font-size:8.5pt;
+        font-weight:700;
+      }
+      .bingoGrid{
+        display:grid;
+        grid-template-columns:repeat(5,1fr);
+        border:2px solid #111;
+      }
+      .bingoCell{
+        min-height:17mm;
+        display:grid;
+        place-items:center;
+        text-align:center;
+        border:1px solid #111;
+        padding:1.5mm;
+        font-size:10pt;
+        font-weight:800;
+        line-height:1.05;
+      }
+      .bingoCell.free{
+        background:#eeeeee;
+        font-size:9pt;
+      }
+      .bingoFooter{
+        font-size:8pt;
+        text-align:center;
+        font-weight:700;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <h1>Mathe-Bingo</h1>
+          <div class="subtitle">Aufgaben ziehen · Ergebnisse markieren · Bingo rufen</div>
+        </div>
+      </div>
+      <div class="topBtns">
+        <button class="btn gold" id="drawBtn">Aufgabe ziehen</button>
+        <button class="btn light" id="answerBtn">Lösung zeigen</button>
+        <button class="btn green" id="cardsBtn">Bingokarten</button>
+        <button class="btn light" id="fullscreenBtn">Vollbild</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel">
+        <h2>Spiel einstellen</h2>
+        <div class="controls">
+          <label>Thema
+            <select id="topicSelect"></select>
+          </label>
+          <label>Schwierigkeit
+            <select id="difficulty">
+              <option value="easy">Leicht</option>
+              <option value="medium" selected>Mittel</option>
+              <option value="hard">Schwer</option>
+            </select>
+          </label>
+          <label>Anzahl Bingokarten
+            <input id="cardCount" type="number" min="2" max="40" value="24" />
+          </label>
+          <label>Kartengröße
+            <select id="cardSize">
+              <option value="3">3 × 3 kurz</option>
+              <option value="4">4 × 4</option>
+              <option value="5" selected>5 × 5 klassisch</option>
+            </select>
+          </label>
+          <label>
+            <input id="freeMiddle" type="checkbox" checked style="width:auto;margin-right:7px">
+            Freies Mittelfeld bei 5 × 5
+          </label>
+          <div class="statGrid">
+            <div class="stat"><span id="poolCount">0</span><small>mögliche Felder</small></div>
+            <div class="stat"><span id="calledCount">0</span><small>gezogene Aufgaben</small></div>
+          </div>
+          <button class="btn gold" id="newGameBtn">Neues Spiel</button>
+          <button class="btn green" id="printBtn">Karten drucken</button>
+          <button class="btn light" id="rulesBtn">Spielregeln</button>
+
+          <label>Eigene Zusatzfelder / Ergebnisse
+            <textarea id="customValues" placeholder="Optional: eigene Werte, getrennt durch Komma oder Zeilenumbruch"></textarea>
+          </label>
+          <p class="smallHelp">
+            Für die SuS werden Karten mit möglichen <strong>Ergebnissen</strong> erzeugt.
+            Du ziehst vorne Aufgaben; die SuS markieren das passende Ergebnis.
+          </p>
+        </div>
+      </aside>
+
+      <section class="stage">
+        <div class="teacherTop">
+          <div class="badge" id="topicBadge">Thema</div>
+          <div class="badge">Bingo-Ziel: Reihe, Spalte oder Diagonale</div>
+        </div>
+
+        <section class="callCard">
+          <div class="label" id="callLabel">Aktuelle Aufgabe</div>
+          <div class="task" id="taskText">Klicke auf „Aufgabe ziehen“</div>
+          <div class="answer hiddenText" id="answerText">Lösung</div>
+        </section>
+
+        <section class="calledList">
+          <strong>Bereits gezogene Lösungen</strong>
+          <div class="chips" id="calledChips"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <section class="overlay hidden" id="cardsOverlay">
+    <div class="modal">
+      <h2>Bingokarten-Vorschau</h2>
+      <p>
+        Diese Karten sind für deine SuS gedacht. Drucke sie aus, verteile sie und starte dann vorne das Spiel.
+        Jede Karte hat eine andere Mischung der möglichen Ergebnisse.
+      </p>
+      <div class="modalBtns">
+        <button class="btn light" id="closeCardsBtn">Schließen</button>
+        <button class="btn green" id="regenCardsBtn">Karten neu mischen</button>
+        <button class="btn gold" id="printCardsBtn">Jetzt drucken</button>
+      </div>
+      <div class="previewCards" id="previewCards"></div>
+    </div>
+  </section>
+
+  <section class="overlay hidden" id="rulesOverlay">
+    <div class="modal">
+      <h2>Spielregeln für den Unterricht</h2>
+      <p>
+        1. Du druckst vorher die Bingokarten aus und verteilst eine Karte pro Kind oder pro Partnerteam.
+      </p>
+      <p>
+        2. Auf den Karten stehen Ergebnisse oder passende Einheitenwerte. Du zeigst vorne eine Aufgabe.
+        Die SuS rechnen im Kopf und markieren das passende Feld, falls es auf ihrer Karte steht.
+      </p>
+      <p>
+        3. Nach einer kurzen Denkzeit zeigst du die Lösung. Danach ziehst du die nächste Aufgabe.
+      </p>
+      <p>
+        4. Wer zuerst eine vollständige Reihe, Spalte oder Diagonale markiert hat, ruft „Bingo!“.
+        Danach kontrollierst du kurz die markierten Lösungen.
+      </p>
+      <p>
+        Varianten: „Doppel-Bingo“ für zwei Reihen, „Blackout“ für die ganze Karte oder Team-Bingo in Gruppen.
+      </p>
+      <div class="modalBtns">
+        <button class="btn gold" id="closeRulesBtn">Alles klar</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+  <div class="printArea" id="printArea"></div>
+
+<script>
+(() => {
+  const topics = {
+    multiplication: {
+      label: "Malreihen",
+      makePool(diff) {
+        const max = diff === "easy" ? 10 : diff === "medium" ? 12 : 15;
+        const tasks = [];
+        for(let a=2; a<=max; a++){
+          for(let b=2; b<=max; b++){
+            tasks.push({q:`${a} × ${b}`, a:String(a*b), value:a*b});
+          }
+        }
+        return uniqueTasks(tasks);
+      }
+    },
+    division: {
+      label: "Geteilt-Aufgaben",
+      makePool(diff) {
+        const max = diff === "easy" ? 10 : diff === "medium" ? 12 : 15;
+        const tasks = [];
+        for(let b=2; b<=max; b++){
+          for(let res=2; res<=max; res++){
+            tasks.push({q:`${b*res} ÷ ${b}`, a:String(res), value:res});
+          }
+        }
+        return uniqueTasks(tasks);
+      }
+    },
+    plusminus: {
+      label: "Plus & Minus",
+      makePool(diff) {
+        const limit = diff === "easy" ? 50 : diff === "medium" ? 100 : 200;
+        const tasks = [];
+        for(let i=0;i<130;i++){
+          const result = rnd(diff==="easy"?5:10, limit);
+          if(Math.random()<.5){
+            const a = rnd(1, result-1);
+            tasks.push({q:`${a} + ${result-a}`, a:String(result), value:result});
+          } else {
+            const sub = rnd(1, Math.min(limit, 80));
+            tasks.push({q:`${result+sub} − ${sub}`, a:String(result), value:result});
+          }
+        }
+        return uniqueTasks(tasks);
+      }
+    },
+    mixed: {
+      label: "Gemischtes Kopfrechnen",
+      makePool(diff) {
+        return [
+          ...topics.multiplication.makePool(diff).slice(0,60),
+          ...topics.division.makePool(diff).slice(0,50),
+          ...topics.plusminus.makePool(diff).slice(0,60)
+        ];
+      }
+    },
+    length: {
+      label: "Längen umrechnen",
+      makePool(diff) {
+        const tasks = [];
+        const nums = diff==="easy" ? [1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,50]
+          : diff==="medium" ? [0.5,1.5,2.5,3.5,4.5,6.5,7.5,12,15,25,35,50,75,100,125,250,500]
+          : [0.25,0.75,1.25,1.75,2.25,3.75,7.25,12.5,25.5,125,375,625,1250,2500,3750];
+        nums.forEach(n=>{
+          if(Number.isInteger(n)){
+            tasks.push({q:`${n} m = ? cm`, a:`${fmt(n*100)} cm`, value:`${fmt(n*100)} cm`});
+            tasks.push({q:`${n} km = ? m`, a:`${fmt(n*1000)} m`, value:`${fmt(n*1000)} m`});
+          }
+          tasks.push({q:`${fmt(n*100)} cm = ? m`, a:`${fmt(n)} m`, value:`${fmt(n)} m`});
+        });
+        return uniqueTasks(tasks);
+      }
+    },
+    weight: {
+      label: "Gewichte umrechnen",
+      makePool(diff) {
+        const tasks = [];
+        const nums = diff==="easy" ? [1,2,3,4,5,6,7,8,9,10,20,25,50]
+          : diff==="medium" ? [0.5,1.5,2.5,3,4.5,7.5,12,25,50,75,100,125,250]
+          : [0.125,0.25,0.375,0.75,1.25,2.75,3.5,12.5,125,375,625,1250,2500];
+        nums.forEach(n=>{
+          tasks.push({q:`${fmt(n)} kg = ? g`, a:`${fmt(n*1000)} g`, value:`${fmt(n*1000)} g`});
+          tasks.push({q:`${fmt(n*1000)} g = ? kg`, a:`${fmt(n)} kg`, value:`${fmt(n)} kg`});
+        });
+        return uniqueTasks(tasks);
+      }
+    },
+    time: {
+      label: "Zeit umrechnen",
+      makePool(diff) {
+        const tasks = [];
+        const mins = diff==="easy" ? [1,2,3,4,5,6,7,8,9,10,15,20]
+          : diff==="medium" ? [12,15,20,25,30,35,40,45,50,60,75,90,120]
+          : [75,90,105,120,135,150,180,210,240,300,360,480];
+        mins.forEach(m=>{
+          tasks.push({q:`${m} min = ? s`, a:`${m*60} s`, value:`${m*60} s`});
+          if(m%60===0 || diff!=="easy") tasks.push({q:`${m} min = ? h`, a:`${fmt(m/60)} h`, value:`${fmt(m/60)} h`});
+        });
+        [1,2,3,4,5,6,8,10,12].forEach(h=>tasks.push({q:`${h} h = ? min`, a:`${h*60} min`, value:`${h*60} min`}));
+        return uniqueTasks(tasks);
+      }
+    },
+    fractions: {
+      label: "Brüche & Dezimalzahlen",
+      makePool(diff) {
+        const base = [
+          ["1/2","0,5"],["1/4","0,25"],["3/4","0,75"],["1/5","0,2"],["2/5","0,4"],
+          ["3/5","0,6"],["4/5","0,8"],["1/10","0,1"],["3/10","0,3"],["7/10","0,7"],
+          ["1/8","0,125"],["3/8","0,375"],["5/8","0,625"],["7/8","0,875"],["1/3","0,333…"],["2/3","0,666…"]
+        ];
+        const use = diff==="easy" ? base.slice(0,10) : diff==="medium" ? base.slice(0,14) : base;
+        return use.flatMap(([f,d])=>[
+          {q:`${f} als Dezimalzahl`, a:d, value:d},
+          {q:`${d} als Bruch`, a:f, value:f}
+        ]);
+      }
+    }
+  };
+
+  const state = {
+    pool: [],
+    drawBag: [],
+    called: [],
+    current: null,
+    answerShown: false,
+    cards: []
+  };
+
+  const $ = id => document.getElementById(id);
+  const els = {
+    topicSelect:$("topicSelect"), difficulty:$("difficulty"), cardCount:$("cardCount"), cardSize:$("cardSize"),
+    freeMiddle:$("freeMiddle"), customValues:$("customValues"), poolCount:$("poolCount"), calledCount:$("calledCount"),
+    drawBtn:$("drawBtn"), answerBtn:$("answerBtn"), cardsBtn:$("cardsBtn"), fullscreenBtn:$("fullscreenBtn"),
+    newGameBtn:$("newGameBtn"), printBtn:$("printBtn"), taskText:$("taskText"), answerText:$("answerText"),
+    calledChips:$("calledChips"), topicBadge:$("topicBadge"), callLabel:$("callLabel"), cardsOverlay:$("cardsOverlay"),
+    closeCardsBtn:$("closeCardsBtn"), regenCardsBtn:$("regenCardsBtn"), printCardsBtn:$("printCardsBtn"),
+    previewCards:$("previewCards"), printArea:$("printArea"), rulesBtn:$("rulesBtn"), rulesOverlay:$("rulesOverlay"),
+    closeRulesBtn:$("closeRulesBtn"), toast:$("toast")
+  };
+
+  function initTopics(){
+    const names = [
+      ["mixed","Gemischtes Kopfrechnen"],
+      ["multiplication","Malreihen"],
+      ["division","Geteilt-Aufgaben"],
+      ["plusminus","Plus & Minus"],
+      ["length","Längen"],
+      ["weight","Gewichte"],
+      ["time","Zeit"],
+      ["fractions","Brüche & Dezimalzahlen"]
+    ];
+    names.forEach(([value,label])=>{
+      const opt=document.createElement("option");
+      opt.value=value; opt.textContent=label;
+      els.topicSelect.appendChild(opt);
+    });
+  }
+
+  function rebuildPool(){
+    const topic = topics[els.topicSelect.value];
+    let pool = topic.makePool(els.difficulty.value);
+    const custom = els.customValues.value.split(/[\n,;]/).map(x=>x.trim()).filter(Boolean);
+    custom.forEach(v => pool.push({q:`Eigener Wert: ${v}`, a:v, value:v}));
+    state.pool = uniqueTasks(pool);
+    state.drawBag = shuffle([...state.pool]);
+    state.called = [];
+    state.current = null;
+    state.answerShown = false;
+    els.topicBadge.textContent = topic.label;
+    render();
+    generateCards();
+  }
+
+  function drawTask(){
+    if(state.drawBag.length === 0){
+      showToast("Alle Aufgaben wurden gezogen. Starte ein neues Spiel.");
+      return;
+    }
+    state.current = state.drawBag.pop();
+    state.answerShown = false;
+    els.answerText.classList.add("hiddenText");
+    render();
+  }
+
+  function showAnswer(){
+    if(!state.current){
+      showToast("Ziehe zuerst eine Aufgabe.");
+      return;
+    }
+    state.answerShown = true;
+    els.answerText.classList.remove("hiddenText");
+    if(!state.called.includes(state.current.a)) state.called.push(state.current.a);
+    render();
+  }
+
+  function render(){
+    els.poolCount.textContent = state.pool.length;
+    els.calledCount.textContent = state.called.length;
+    els.callLabel.textContent = state.current ? "Aktuelle Aufgabe" : "Bereit";
+    els.taskText.textContent = state.current ? state.current.q : "Klicke auf „Aufgabe ziehen“";
+    els.answerText.textContent = state.current ? state.current.a : "Lösung";
+    els.answerText.classList.toggle("hiddenText", !state.answerShown);
+    els.calledChips.innerHTML = state.called.length
+      ? state.called.map(x=>`<span class="chip">${escapeHtml(x)}</span>`).join("")
+      : `<span class="chip">Noch nichts gezogen</span>`;
+  }
+
+  function generateCards(){
+    const count = clamp(parseInt(els.cardCount.value)||24,2,40);
+    const size = clamp(parseInt(els.cardSize.value)||5,3,5);
+    const free = size === 5 && els.freeMiddle.checked;
+    let values = [...new Set(state.pool.map(t=>t.value || t.a).map(String))];
+    const need = size*size - (free ? 1 : 0);
+    if(values.length < need){
+      showToast(`Zu wenige verschiedene Felder für ${size} × ${size}. Ergänze eigene Werte oder wähle ein anderes Thema.`);
+    }
+    state.cards = [];
+    for(let i=0;i<count;i++){
+      const picked = [];
+      let source = shuffle([...values]);
+      while(picked.length < need){
+        if(source.length === 0) source = shuffle([...values]);
+        picked.push(source.pop() || "—");
+      }
+      const cells = [];
+      let p=0;
+      for(let c=0;c<size*size;c++){
+        if(free && c===12) cells.push("FREI");
+        else cells.push(picked[p++]);
+      }
+      state.cards.push({id:i+1,size,cells,free});
+    }
+    renderPreview();
+    renderPrintArea();
+  }
+
+  function renderPreview(){
+    els.previewCards.innerHTML = state.cards.slice(0,12).map(card => `
+      <div class="miniCard">
+        <h3>Karte ${card.id}</h3>
+        <div class="miniGrid" style="grid-template-columns:repeat(${card.size},1fr)">
+          ${card.cells.map(cell=>`<div>${escapeHtml(cell)}</div>`).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderPrintArea(){
+    const topic = topics[els.topicSelect.value].label;
+    let pages = "";
+    for(let i=0;i<state.cards.length;i+=2){
+      const pair = state.cards.slice(i,i+2);
+      pages += `<div class="printPage">${pair.map(cardTemplate).join("")}</div>`;
+    }
+    els.printArea.innerHTML = pages;
+
+    function cardTemplate(card){
+      return `
+        <section class="bingoCard">
+          <div class="bingoTitle">MATHE-BINGO</div>
+          <div class="bingoMeta">
+            <span>${escapeHtml(topic)}</span>
+            <span>Karte ${card.id}</span>
+          </div>
+          <div class="bingoGrid" style="grid-template-columns:repeat(${card.size},1fr)">
+            ${card.cells.map(cell=>`<div class="bingoCell ${cell==="FREI"?"free":""}">${escapeHtml(cell)}</div>`).join("")}
+          </div>
+          <div class="bingoFooter">Markiere die Lösung, wenn sie zur gezogenen Aufgabe passt. Bingo = Reihe, Spalte oder Diagonale.</div>
+        </section>
+      `;
+    }
+  }
+
+  function openCards(){
+    generateCards();
+    els.cardsOverlay.classList.remove("hidden");
+  }
+
+  function printCards(){
+    generateCards();
+    window.print();
+  }
+
+  async function toggleFullscreen(){
+    try{
+      if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    }catch(e){ showToast("Vollbild konnte nicht gestartet werden."); }
+  }
+
+  function rnd(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+  function fmt(n){
+    const rounded = Math.round(n*1000)/1000;
+    return String(rounded).replace(".", ",");
+  }
+  function uniqueTasks(tasks){
+    const seen = new Set();
+    const out = [];
+    for(const t of tasks){
+      const key = `${t.q}|${t.a}`;
+      if(!seen.has(key)){
+        seen.add(key);
+        out.push(t);
+      }
+    }
+    return out;
+  }
+  function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[s]));
+  }
+  function showToast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(()=>els.toast.classList.remove("show"),2200);
+  }
+
+  els.drawBtn.addEventListener("click", drawTask);
+  els.answerBtn.addEventListener("click", showAnswer);
+  els.newGameBtn.addEventListener("click", rebuildPool);
+  els.topicSelect.addEventListener("change", rebuildPool);
+  els.difficulty.addEventListener("change", rebuildPool);
+  els.cardSize.addEventListener("change", generateCards);
+  els.cardCount.addEventListener("change", generateCards);
+  els.freeMiddle.addEventListener("change", generateCards);
+  els.customValues.addEventListener("change", rebuildPool);
+  els.cardsBtn.addEventListener("click", openCards);
+  els.closeCardsBtn.addEventListener("click", ()=>els.cardsOverlay.classList.add("hidden"));
+  els.regenCardsBtn.addEventListener("click", generateCards);
+  els.printCardsBtn.addEventListener("click", printCards);
+  els.printBtn.addEventListener("click", printCards);
+  els.fullscreenBtn.addEventListener("click", toggleFullscreen);
+  els.rulesBtn.addEventListener("click", ()=>els.rulesOverlay.classList.remove("hidden"));
+  els.closeRulesBtn.addEventListener("click", ()=>els.rulesOverlay.classList.add("hidden"));
+
+  document.addEventListener("fullscreenchange", ()=>{
+    els.fullscreenBtn.textContent = document.fullscreenElement ? "Vollbild beenden" : "Vollbild";
+  });
+  document.addEventListener("keydown", e=>{
+    const k=e.key.toLowerCase();
+    if(k==="f") toggleFullscreen();
+    if(k===" "){ e.preventDefault(); showAnswer(); }
+    if(k==="n") drawTask();
+    if(k==="d") printCards();
+  });
+
+  initTopics();
+  rebuildPool();
+})();
+</script>
+</body>
+</html>
